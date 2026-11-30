@@ -1,0 +1,39 @@
+name: Re-render Senyum chunk 9 (fix)
+
+# Single-chunk re-render AFTER the Senyum.tsx:63 dispose guard fix.
+# Chunk 9 (frames 927-1029) failed twice at frame 1009 with
+# `TypeError: fx.ink.dispose is not a function` — the first frame after
+# the video's only crossfade (shot 3 -> 4 day -> night, frames 1001-1008),
+# when the second canvas unmounts. The guard in Senyum.tsx:63
+# (`if (typeof fx.ink.dispose === "function")`) prevents the throw.
+# Manual trigger only. Same render step as render.yml.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-chunk-9:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render chunk 9 (frames 927-1029)
+        run: npx remotion render src/index.ts SenyumShort chunk-9.mp4 --frames="927-1029" --timeout=120000
+
+      - name: Upload chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-9
+          path: chunk-9.mp4
+          retention-days: 7
