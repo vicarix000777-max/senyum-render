@@ -143,6 +143,10 @@ export class World {
     M.fruitR = lam("fruitR", () => ({ color: "#e2453c" }));
     M.fruitO = lam("fruitO", () => ({ color: "#f3a92c" }));
     M.fruitG = lam("fruitG", () => ({ color: "#5a8a3c" }));
+    // TEST ATURAN: the last orange needs to READ as an orange — the two-tone Lambert
+    // shading turns #f3a92c brown under the awning, so the hero + pile use a flat vivid
+    // orange basic material (cartoon-flat, like the awning stripes).
+    M.orangeHero = new THREE.MeshBasicMaterial({ color: "#ff8c1a" });
     M.cream = lam("cream", () => ({ color: "#f2ead8" }));
     M.awningR = lam("awningR", () => ({ map: stripeTex("awningR", "#d2453c", "#f7f1e1") }));
     M.awningG = lam("awningG", () => ({ map: stripeTex("awningG", "#2f8a4f", "#f7f1e1") }));
@@ -168,9 +172,9 @@ export class World {
       // TEST ATURAN: the last orange (hero, bigger) + a small pile on the seller's stall (-7, 2) —
       // the visual payoff object for the twist. Counter top y = 0.95.
       if (x === -7 && z === 2) {
-        b.add(new THREE.SphereGeometry(0.14, 12, 10), M.fruitO, mtx(-6.6, 1.1, 2.2));
+        b.add(new THREE.SphereGeometry(0.16, 12, 10), M.orangeHero, mtx(-6.6, 1.12, 2.2));
         for (const [ox, oy, oz] of [[-6.55, 1.04, 2.45], [-6.62, 1.04, 2.6], [-6.57, 1.13, 2.52]] as const)
-          b.add(new THREE.SphereGeometry(0.09, 10, 8), M.fruitO, mtx(ox, oy, oz));
+          b.add(new THREE.SphereGeometry(0.09, 10, 8), M.orangeHero, mtx(ox, oy, oz));
       }
     }
     // ---- the bakso cart (origin, front facing -z toward the street camera) ----
