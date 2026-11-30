@@ -1,51 +1,47 @@
-# Pembagian Chunk Render Senyum
+# Pembagian Chunk Render Senyum — GitHub saja
 
-Total 2043 frame (komposisi `SenyumShort`, 1080x1920, 30 fps).
-
-| Bagian | Frame | Jumlah | Pekerja |
-|---|---|---|---|
-| Kaggle | 0-211 | 212 | Notebook Kaggle (sesi masih jalan) |
-| GitHub (20 job paralel) | 212-2042 | 1831 | Workflow `.github/workflows/render.yml` |
+Total 2043 frame (komposisi `SenyumShort`, 1080x1920, 30 fps). Semua frame
+dirender di GitHub Actions, 20 job paralel, workflow
+`.github/workflows/render.yml`. Kaggle tidak dipakai (sesi Kaggle ditinggalkan
+atas perintah Klip).
 
 ## Chunk GitHub (20 job)
 
-Perkiraan durasi memakai 11.5 detik/frame (perkiraan dari biaya CPU per frame
-di Kaggle TEST B; belum diukur di runner GitHub — angka sebenarnya bisa beda).
+Perkiraan durasi memakai 4,89 detik/frame (terukur dari test GitHub
+100 frame, run sukses).
 
 | Chunk | Frame | Jumlah frame | Perkiraan durasi |
 |---|---|---|---|
-| 0 | 212-303 | 92 | ~17.6 |
-| 1 | 304-395 | 92 | ~17.6 |
-| 2 | 396-487 | 92 | ~17.6 |
-| 3 | 488-579 | 92 | ~17.6 |
-| 4 | 580-671 | 92 | ~17.6 |
-| 5 | 672-763 | 92 | ~17.6 |
-| 6 | 764-855 | 92 | ~17.6 |
-| 7 | 856-947 | 92 | ~17.6 |
-| 8 | 948-1039 | 92 | ~17.6 |
-| 9 | 1040-1131 | 92 | ~17.6 |
-| 10 | 1132-1223 | 92 | ~17.6 |
-| 11 | 1224-1315 | 92 | ~17.6 |
-| 12 | 1316-1407 | 92 | ~17.6 |
-| 13 | 1408-1499 | 92 | ~17.6 |
-| 14 | 1500-1591 | 92 | ~17.6 |
-| 15 | 1592-1683 | 92 | ~17.6 |
-| 16 | 1684-1775 | 92 | ~17.6 |
-| 17 | 1776-1867 | 92 | ~17.6 |
-| 18 | 1868-1959 | 92 | ~17.6 |
-| 19 | 1960-2042 | 83 | ~15.9 |
+| 0 | 0-102 | 103 | ~8.4 |
+| 1 | 103-205 | 103 | ~8.4 |
+| 2 | 206-308 | 103 | ~8.4 |
+| 3 | 309-411 | 103 | ~8.4 |
+| 4 | 412-514 | 103 | ~8.4 |
+| 5 | 515-617 | 103 | ~8.4 |
+| 6 | 618-720 | 103 | ~8.4 |
+| 7 | 721-823 | 103 | ~8.4 |
+| 8 | 824-926 | 103 | ~8.4 |
+| 9 | 927-1029 | 103 | ~8.4 |
+| 10 | 1030-1132 | 103 | ~8.4 |
+| 11 | 1133-1235 | 103 | ~8.4 |
+| 12 | 1236-1338 | 103 | ~8.4 |
+| 13 | 1339-1441 | 103 | ~8.4 |
+| 14 | 1442-1544 | 103 | ~8.4 |
+| 15 | 1545-1647 | 103 | ~8.4 |
+| 16 | 1648-1750 | 103 | ~8.4 |
+| 17 | 1751-1853 | 103 | ~8.4 |
+| 18 | 1854-1956 | 103 | ~8.4 |
+| 19 | 1957-2042 | 86 | ~7.0 |
 
-Total GitHub: 1831 frame, perkiraan ~351 menit CPU
-(~18 menit wall-clock bila 20 job jalan bareng,
-belum termasuk `npm ci` + `browser ensure` ±3 menit per job).
+Total: 2043 frame, perkiraan ~166 menit CPU (~9 menit wall-clock bila
+20 job jalan bareng, belum termasuk `npm ci` + `browser ensure` ±1 menit
+per job). Repo publik = GitHub Actions tanpa batas menit.
 
 ## Gabung hasil (dijalankan di lokal, setelah semua chunk selesai)
 
 ```bash
-# 1. Unduh 20 artifact GitHub (chunk-0.mp4 ... chunk-19.mp4)
-#    dan chunk Kaggle frame 0-211 (mis. kaggle.mp4).
+# 1. Unduh 20 artifact GitHub (chunk-0.mp4 ... chunk-19.mp4).
 # 2. Buat daftar concat (urutan frame harus 0 -> 2042):
-printf "file 'kaggle.mp4'\n" > concat.txt
 for i in $(seq 0 19); do printf "file 'chunk-%s.mp4'\n" "$i" >> concat.txt; done
 
 # 3. Gabung video saja (tanpa audio):
