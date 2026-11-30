@@ -1,0 +1,101 @@
+name: Render Senyum (GitHub part)
+
+# Manual trigger only. Renders frames 212-2042 of composition SenyumShort
+# (1080x1920, 30 fps) in 20 parallel jobs. Frames 0-211 are rendered on
+# Kaggle; the chunks are concatenated and muxed with audio locally.
+# No --gl flag: --gl angle fails to create a WebGL context on Kaggle and on
+# the local VM, so the default (SwiftShader CPU) renderer is used everywhere.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: 0
+            start: 212
+            end: 303
+          - chunk: 1
+            start: 304
+            end: 395
+          - chunk: 2
+            start: 396
+            end: 487
+          - chunk: 3
+            start: 488
+            end: 579
+          - chunk: 4
+            start: 580
+            end: 671
+          - chunk: 5
+            start: 672
+            end: 763
+          - chunk: 6
+            start: 764
+            end: 855
+          - chunk: 7
+            start: 856
+            end: 947
+          - chunk: 8
+            start: 948
+            end: 1039
+          - chunk: 9
+            start: 1040
+            end: 1131
+          - chunk: 10
+            start: 1132
+            end: 1223
+          - chunk: 11
+            start: 1224
+            end: 1315
+          - chunk: 12
+            start: 1316
+            end: 1407
+          - chunk: 13
+            start: 1408
+            end: 1499
+          - chunk: 14
+            start: 1500
+            end: 1591
+          - chunk: 15
+            start: 1592
+            end: 1683
+          - chunk: 16
+            start: 1684
+            end: 1775
+          - chunk: 17
+            start: 1776
+            end: 1867
+          - chunk: 18
+            start: 1868
+            end: 1959
+          - chunk: 19
+            start: 1960
+            end: 2042
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+        run: npx remotion render src/index.ts SenyumShort chunk-${{ matrix.chunk }}.mp4 --frames="${{ matrix.start }}-${{ matrix.end }}" --timeout=120000
+
+      - name: Upload chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
