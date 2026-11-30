@@ -114,7 +114,7 @@ export const TestShort: React.FC = () => {
       {key && (
         <div style={{
           position: "absolute", top: "24%", left: "50%", transform: "translateX(-50%)",
-          fontFamily: "Arial, Helvetica, sans-serif", fontSize: 118, fontWeight: 900,
+          fontFamily: "Arial, Helvetica, sans-serif", fontSize: 92, fontWeight: 900,
           color: "#FFD23F", textShadow: OUTLINE_BIG, letterSpacing: 2, whiteSpace: "nowrap",
         }}>
           {key.text}
