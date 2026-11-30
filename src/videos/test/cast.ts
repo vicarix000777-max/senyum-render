@@ -240,7 +240,9 @@ const buyerExpr = (t: number): Expr => {
 /** the fruit seller in front of his stall, facing the street camera (+x) */
 const seller = (cam: CamInfo, t: number, out: Stage) => {
   const fo: FrontOpts = { mode: "stand", expr: sellerExpr(t), blink: lidAt(t, 1, SELLER_SWAPS) };
-  out.places.push(person(cam, { i: 1, o: townsfolk(2), okey: "seller" }, SELLER_AT[0], D0, SELLER_AT[2], { side: false, mirror: false }, fo, {}, 1.0));
+  // gentle breathing bob so the locked shot never freezes between blinks (skill 4.5: characters never freeze)
+  const bob = 0.012 * Math.sin(t * Math.PI);
+  out.places.push(person(cam, { i: 1, o: townsfolk(2), okey: "seller" }, SELLER_AT[0], D0 + bob, SELLER_AT[2], { side: false, mirror: false }, fo, {}, 1.0));
   blob(out, SELLER_AT[0], D0, SELLER_AT[2], 1.0);
 };
 
@@ -249,7 +251,8 @@ const buyer = (cam: CamInfo, t: number, out: Stage) => {
   const view = viewOf(cam, BUYER_AT[0], BUYER_AT[2], -0.8, -0.7);
   const fo: FrontOpts = { mode: "stand", expr: buyerExpr(t), blink: lidAt(t, 2, BUYER_SWAPS) };
   const so: SideOpts = { mode: "stand", expr: buyerExpr(t), blink: lidAt(t, 2, BUYER_SWAPS) };
-  out.places.push(person(cam, { i: 2, o: townsfolk(1), okey: "buyer" }, BUYER_AT[0], D0, BUYER_AT[2], view, fo, so, 1.0));
+  const bob = 0.012 * Math.sin(t * Math.PI + 1.3);
+  out.places.push(person(cam, { i: 2, o: townsfolk(1), okey: "buyer" }, BUYER_AT[0], D0 + bob, BUYER_AT[2], view, fo, so, 1.0));
   blob(out, BUYER_AT[0], D0, BUYER_AT[2], 1.0);
 };
 
