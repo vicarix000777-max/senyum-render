@@ -1,8 +1,8 @@
-name: Render Senyum (GitHub part)
+name: Render Senyum (full, GitHub only)
 
-# Manual trigger only. Renders frames 212-2042 of composition SenyumShort
-# (1080x1920, 30 fps) in 20 parallel jobs. Frames 0-211 are rendered on
-# Kaggle; the chunks are concatenated and muxed with audio locally.
+# Manual trigger only. Renders ALL frames 0-2042 of composition
+# SenyumShort (1080x1920, 30 fps) in 20 parallel jobs. The chunks
+# are concatenated and muxed with audio locally.
 # No --gl flag: --gl angle fails to create a WebGL context on Kaggle and on
 # the local VM, so the default (SwiftShader CPU) renderer is used everywhere.
 
@@ -17,64 +17,64 @@ jobs:
       matrix:
         include:
           - chunk: 0
-            start: 212
-            end: 303
+            start: 0
+            end: 102
           - chunk: 1
-            start: 304
-            end: 395
+            start: 103
+            end: 205
           - chunk: 2
-            start: 396
-            end: 487
+            start: 206
+            end: 308
           - chunk: 3
-            start: 488
-            end: 579
+            start: 309
+            end: 411
           - chunk: 4
-            start: 580
-            end: 671
+            start: 412
+            end: 514
           - chunk: 5
-            start: 672
-            end: 763
+            start: 515
+            end: 617
           - chunk: 6
-            start: 764
-            end: 855
+            start: 618
+            end: 720
           - chunk: 7
-            start: 856
-            end: 947
+            start: 721
+            end: 823
           - chunk: 8
-            start: 948
-            end: 1039
+            start: 824
+            end: 926
           - chunk: 9
-            start: 1040
-            end: 1131
+            start: 927
+            end: 1029
           - chunk: 10
-            start: 1132
-            end: 1223
+            start: 1030
+            end: 1132
           - chunk: 11
-            start: 1224
-            end: 1315
+            start: 1133
+            end: 1235
           - chunk: 12
-            start: 1316
-            end: 1407
+            start: 1236
+            end: 1338
           - chunk: 13
-            start: 1408
-            end: 1499
+            start: 1339
+            end: 1441
           - chunk: 14
-            start: 1500
-            end: 1591
+            start: 1442
+            end: 1544
           - chunk: 15
-            start: 1592
-            end: 1683
+            start: 1545
+            end: 1647
           - chunk: 16
-            start: 1684
-            end: 1775
+            start: 1648
+            end: 1750
           - chunk: 17
-            start: 1776
-            end: 1867
+            start: 1751
+            end: 1853
           - chunk: 18
-            start: 1868
-            end: 1959
+            start: 1854
+            end: 1956
           - chunk: 19
-            start: 1960
+            start: 1957
             end: 2042
     steps:
       - uses: actions/checkout@v4
