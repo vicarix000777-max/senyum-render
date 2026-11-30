@@ -1,0 +1,38 @@
+name: Test Render Senyum (1 chunk)
+
+# Uji kecepatan SATU chunk kecil SEBELUM render penuh 20 chunk.
+# Merender 100 frame (212-311) dari komposisi SenyumShort (1080x1920, 30 fps)
+# dengan langkah yang sama seperti render penuh. Bandingkan detik/frame hasil
+# test ini dengan Kaggle TEST B (5,81 detik/frame) dan lokal (~9 detik/frame).
+# Tanpa --gl: --gl angle gagal membuat konteks WebGL di Kaggle maupun VM lokal,
+# jadi dipakai renderer default (SwiftShader CPU).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render test chunk (frames 212-311, 100 frames)
+        run: npx remotion render src/index.ts SenyumShort test-chunk.mp4 --frames="212-311" --timeout=120000
+
+      - name: Upload test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-chunk
+          path: test-chunk.mp4
+          retention-days: 7
