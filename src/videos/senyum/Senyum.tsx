@@ -60,10 +60,13 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // film grain, OFF by default (inputProps post.grain): the reference measures no grain and it quadruples the file size
   }), [camera, scene]);
-  useEffect(() => () => fx.ink.dispose(), [fx]);
+  useEffect(() => () => { if (typeof fx.ink.dispose === "function") fx.ink.dispose(); }, [fx]);
+  // NOTE: the ink primitive has no dispose={null} on purpose — R3F assigns
+  // `dispose = null` onto the instance, clobbering InkPass.dispose(); R3F
+  // never auto-disposes primitives anyway, and the cleanup above calls it.
   const post = useMemo(() => (
     <EffectComposer multisampling={4}>
-      {on.ink ? <primitive object={fx.ink} dispose={null} /> : <></>}
+      {on.ink ? <primitive object={fx.ink} /> : <></>}
       {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : <></>}
       {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : <></>}
       {on.bloom ? <primitive object={fx.bloom} dispose={null} /> : <></>}
