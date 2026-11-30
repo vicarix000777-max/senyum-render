@@ -53,9 +53,9 @@ export const focusAt = (_id: number, f: number): V3 => dofAt(f).focus;
 // Subtitles: small white, black outline, bottom. Keywords: big yellow capitals, centre.
 export type Sub = { a: number; b: number; text: string };
 export const SUBTITLES: Sub[] = [
-  { a: 0.15, b: 4.85, text: "Jadi gini, di pasar ada pedagang jeruk yang nggak pernah menjual jeruk terakhirnya." },
-  { a: 5.1, b: 7.0, text: "Pembeli menawar, dia cuma tersenyum." },
-  { a: 7.1, b: 9.95, text: "Ternyata, jeruk itu contohnya, bukti dagangannya segar." },
+  { a: 0.15, b: 5.0, text: "Jadi gini, di pasar ada pedagang jeruk yang nggak pernah menjual jeruk terakhirnya." },
+  { a: 5.0, b: 7.05, text: "Pembeli menawar, dia cuma tersenyum." },
+  { a: 7.05, b: 9.95, text: "Ternyata, jeruk itu contohnya, bukti dagangannya segar." },
 ];
 export const KEYWORDS: Sub[] = [
   { a: 0.6, b: 4.8, text: "JERUK TERAKHIR" },
