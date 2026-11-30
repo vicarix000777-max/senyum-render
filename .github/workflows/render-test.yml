@@ -1,0 +1,51 @@
+name: Render Test Aturan (10 detik)
+
+# Manual trigger only. Renders ALL frames 0-299 of composition TestShort
+# (1080x1920, 30 fps, 10 s) in 3 parallel jobs of 100 frames each.
+# The chunks are concatenated and muxed with audio locally.
+# No --gl flag: --gl angle fails to create a WebGL context on Kaggle and on
+# the local VM, so the default (SwiftShader CPU) renderer is used everywhere.
+# Standing rule (Klip, 30 Nov 2026): ALWAYS render on GitHub Actions.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: 0
+            start: 0
+            end: 99
+          - chunk: 1
+            start: 100
+            end: 199
+          - chunk: 2
+            start: 200
+            end: 299
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+        run: npx remotion render src/index.ts TestShort test-chunk-${{ matrix.chunk }}.mp4 --frames="${{ matrix.start }}-${{ matrix.end }}" --timeout=120000
+
+      - name: Upload chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-chunk-${{ matrix.chunk }}
+          path: test-chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
