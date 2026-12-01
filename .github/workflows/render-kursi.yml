@@ -1,0 +1,103 @@
+name: Render Kursi Kosong (full, GitHub only)
+
+# Manual trigger only. Renders ALL frames 0-1826 of composition
+# KursiKosong (1080x1920, 30 fps) in 20 parallel jobs. The chunks
+# are concatenated and muxed with audio locally.
+# No --gl flag: --gl angle fails to create a WebGL context on Kaggle and on
+# the local VM, so the default (SwiftShader CPU) renderer is used everywhere.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: 0
+            start: 0
+            end: 91
+          - chunk: 1
+            start: 92
+            end: 183
+          - chunk: 2
+            start: 184
+            end: 275
+          - chunk: 3
+            start: 276
+            end: 367
+          - chunk: 4
+            start: 368
+            end: 459
+          - chunk: 5
+            start: 460
+            end: 551
+          - chunk: 6
+            start: 552
+            end: 643
+          - chunk: 7
+            start: 644
+            end: 735
+          - chunk: 8
+            start: 736
+            end: 827
+          - chunk: 9
+            start: 828
+            end: 919
+          - chunk: 10
+            start: 920
+            end: 1011
+          - chunk: 11
+            start: 1012
+            end: 1103
+          - chunk: 12
+            start: 1104
+            end: 1195
+          - chunk: 13
+            start: 1196
+            end: 1287
+          - chunk: 14
+            start: 1288
+            end: 1379
+          - chunk: 15
+            start: 1380
+            end: 1471
+          - chunk: 16
+            start: 1472
+            end: 1563
+          - chunk: 17
+            start: 1564
+            end: 1655
+          - chunk: 18
+            start: 1656
+            end: 1747
+          - chunk: 19
+            start: 1748
+            end: 1826
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+        run: npx remotion render src/index.ts KursiKosong kursi-chunk-${{ matrix.chunk }}.mp4 --frames="${{ matrix.start }}-${{ matrix.end }}" --timeout=120000
+
+      - name: Upload chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kursi-chunk-${{ matrix.chunk }}
+          path: kursi-chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
